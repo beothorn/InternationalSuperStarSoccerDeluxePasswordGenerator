@@ -1,4 +1,45 @@
 <!DOCTYPE html>
+<!--
+  Field name glossary (what the short labels in the generator form mean)
+  ========================================================================
+  Full method and evidence for all of this: /home/lucas/dev/ISSPasswordLogic/FINDINGS.md
+  (section 2.1 "Field names and how confident each one is"). Short version per label:
+
+  - Game type (low) / Game type (high)  -- the password's header word. Decides which of
+    the 9 known password layouts the game expects the rest of the password to be.
+  - Player team / Second team on group / Third team on group / Other finalist team /
+    Roster slot N -- a team selection (see the `teams` list in constants.js). "Roster
+    slot N" is used where we're confident it's a team slot (the ROM swaps/validates it
+    the same way as the named team fields) but don't have a specific name for what that
+    slot represents in the bracket.
+  - Last game result slot -- 0 = Loss, 1 = Draw, 2 = Win (see `victoryStates` in
+    constants.js). Anything above 2 also counts as a win.
+  - Round counter / Progress counter -- read very often by the game's tournament logic;
+    almost certainly "which match/round you're on", but we haven't pinned down the exact
+    unit (one match? one round? one menu screen?).
+  - Phase index / Sub-mode index / Round stage index / Step counter / Step index --
+    each of these selects one of a handful of code paths the game runs through as you
+    progress a tournament/menu (a small per-field "what to do next" table). We know they
+    steer the game, just not the human name for each step.
+  - Step index (unsafe) -- the one field above where that selector table in the ROM is
+    too short for the field's full range. See the big comment on the "EXPERIMENTAL: Code
+    Injection Probe" entry at the bottom of passwords.js for exactly what that means and
+    why it's interesting.
+  - Cosmetic counter -- a small counter that just wraps itself (0 up to 4, back to 0); the
+    code around it looks like a UI animation/cursor-blink counter, not a gameplay value.
+  - Round index -- used only in 0-8 range checks elsewhere; probably another round/match
+    counter, not yet distinguished from "Round counter" above.
+  - Scenario N score -- one byte per Scenario challenge. Bit 0 of the byte is a one-shot
+    "challenge completed" flag; the whole byte's value also gets summed (at least 12 of
+    the 16 slots) into a total that's classified into a 3-tier result (thresholds 0x28
+    and 0x47) -- almost certainly the medal/rank shown after finishing the scenarios.
+    We did not trace which exact slots feed the sum or what the 3 tiers look like on
+    screen.
+  - Unknown -- we found the RAM address and its bit width in the ROM's own password
+    tables, but no confirmed reader (or not enough context from the reader to guess a
+    name). Changing these in the generator is unlikely to do anything visible, but we
+    genuinely don't know either way.
+-->
 <html lang="en">
 
 <head>
