@@ -14,9 +14,15 @@
     slot represents in the bracket.
   - Last game result slot -- 0 = Loss, 1 = Draw, 2 = Win (see `victoryStates` in
     constants.js). Anything above 2 also counts as a win.
-  - Round counter / Progress counter -- read very often by the game's tournament logic;
-    almost certainly "which match/round you're on", but we haven't pinned down the exact
-    unit (one match? one round? one menu screen?).
+  - Round counter -- read very often by the game's tournament logic; almost certainly
+    "which match/round you're on", but we haven't pinned down the exact unit (one match?
+    one round? one menu screen?). A GitHub issue (project issue #7, from a RetroAchievements
+    contributor who had a live RAM watch running) reports a nearby address ($1652, the
+    same one the site's own original author had already labeled "Game count" in the World
+    Series example) counts completed World Series matches 0x00-0x23 (round 1 to round 35) --
+    consistent with this guess, though we could not confirm the exact address they quoted
+    for the *other* "Round counter"/"Sub-mode index" style fields (see FINDINGS.md "Issue
+    #7" section for the address-matching caveat).
   - Phase index / Sub-mode index / Round stage index / Step counter / Step index --
     each of these selects one of a handful of code paths the game runs through as you
     progress a tournament/menu (a small per-field "what to do next" table). We know they
@@ -25,8 +31,21 @@
     too short for the field's full range. See the big comment on the "EXPERIMENTAL: Code
     Injection Probe" entry at the bottom of passwords.js for exactly what that means and
     why it's interesting.
-  - Cosmetic counter -- a small counter that just wraps itself (0 up to 4, back to 0); the
-    code around it looks like a UI animation/cursor-blink counter, not a gameplay value.
+  - Difficulty -- confirmed by the same RetroAchievements contributor (issue #7) via a live
+    RAM watch on this exact address ($1F9C): "Options - Game Difficulty", Level 1 through
+    Level 5. (We'd previously guessed, from the surrounding ROM code alone, that this same
+    address looked like a cosmetic UI cursor-blink counter in a *different* menu screen --
+    both can be true at once; SNES games commonly reuse one RAM byte for unrelated things
+    on different screens. The live-RAM-watch evidence for "difficulty" is the stronger of
+    the two, so that's what the dropdown shows.)
+  - Player 1 team (ID x2) -- also confirmed by issue #7, on this exact address ($0DA0) in
+    the World Series password type: the byte holds the selected team's index *doubled*
+    (Italy=0x00, Holland=0x02, England=0x04, ... Brazil=0x3C, ... All American Star=0x52).
+    It's not a plain `type: "team"` dropdown here because the stored value isn't the same
+    0-41 index `constants.js`'s `teams` list uses elsewhere -- type it in as index*2, or see
+    FINDINGS.md for the full list. (The *other* place $0DA0 shows up, the International Cup
+    password type's own "Player team" field, stores the plain un-doubled index instead --
+    another case of the same RAM byte meaning different things in different game modes.)
   - Round index -- used only in 0-8 range checks elsewhere; probably another round/match
     counter, not yet distinguished from "Round counter" above.
   - Scenario N score -- one byte per Scenario challenge. Bit 0 of the byte is a one-shot
@@ -271,6 +290,15 @@
                 const option = document.createElement("option");
                 option.value = victory.value;
                 option.textContent = victory.label;
+                select.appendChild(option);
+            });
+        }
+
+        function populateDifficultySelect(select) {
+            difficultyLevels.forEach(level => {
+                const option = document.createElement("option");
+                option.value = level.value;
+                option.textContent = level.label;
                 select.appendChild(option);
             });
         }
@@ -752,6 +780,10 @@
                     input = document.createElement("select");
                     input.classList.add("victoryInput");
                     populateVictorySelect(input);
+                } else if (entry.type === "difficulty") {
+                    input = document.createElement("select");
+                    input.classList.add("difficultyInput");
+                    populateDifficultySelect(input);
                 } else {
                     input = document.createElement("input");
                     input.type = "number";

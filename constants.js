@@ -40,6 +40,16 @@ const victoryStates = [
     { value: 2, label: "Win" }
 ];
 
+// Confirmed via a live RAM watch by a RetroAchievements contributor (see project issue #7
+// on GitHub) against $1F9C, "Options - Game Difficulty".
+const difficultyLevels = [
+    { value: 0, label: "Level 1" },
+    { value: 1, label: "Level 2" },
+    { value: 2, label: "Level 3" },
+    { value: 3, label: "Level 4" },
+    { value: 4, label: "Level 5" }
+];
+
 const teams = [
     { value: 0,  label: "Italy" },
     { value: 1,  label: "Holland" },
